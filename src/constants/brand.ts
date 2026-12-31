@@ -4,3 +4,5 @@ export const brand = {
 };
 // Your live website address (no trailing slash). Used for canonical URL, sitemap and social previews.
 export const siteUrl = 'https://www.grihashringaar.in';
+export const bedsheetPrice = 999;
+export const panIndiaShipping = 100;

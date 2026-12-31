@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
-const { render, siteUrl, prints, guides } = await import(pathToFileURL(path.join(root, 'dist-ssr', 'entry-server.js')).href);
+const { render, siteUrl, prints, guides, bedsheetPrice, panIndiaShipping } = await import(pathToFileURL(path.join(root, 'dist-ssr', 'entry-server.js')).href);
 
 const url = siteUrl.replace(/\/+$/, '');
 const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
@@ -31,7 +31,7 @@ fs.writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="
   <url><loc>${url}/</loc><lastmod>${today}</lastmod></url>
   ${prints.map((print) => {
     const route = `/bedsheets/${print.slug}`;
-    const description = `${print.tone} ${print.name} hand block printed cotton bedsheet from Rajasthan. Ask about sizes, pillow covers, price and delivery.`;
+    const description = `${print.tone} ${print.name} hand block printed cotton bedsheet from Rajasthan. ₹${bedsheetPrice} plus ₹${panIndiaShipping} pan-India shipping.`;
     writePage(`${route.slice(1)}/index.html`, renderPage(route, {
       title: `${print.name} Bedsheet | Hand Block Printed Cotton | Grihashringaar`,
       description,
@@ -47,6 +47,7 @@ fs.writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="
         brand: { '@type': 'Brand', name: 'Grihashringaar' },
         image: [`${url}${print.image}`, `${url}${print.detail}`],
         url: `${url}${route}/`,
+        offers: { '@type': 'Offer', priceCurrency: 'INR', price: bedsheetPrice.toFixed(2), availability: 'https://schema.org/InStock', url: `${url}${route}/`, shippingDetails: { '@type': 'OfferShippingDetails', shippingRate: { '@type': 'MonetaryAmount', value: panIndiaShipping.toFixed(2), currency: 'INR' }, shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'IN' } } },
       },
     }));
     return `<url><loc>${url}${route}</loc><lastmod>${today}</lastmod></url>`;
