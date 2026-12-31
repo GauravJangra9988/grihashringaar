@@ -1,7 +1,36 @@
-export const prints = [
-  { id: '01', name: 'Rani Bagh', category: 'Floral', tone: 'Rani pink · Sanganeri buta florals', image: 'https://images.hostinger.com/4e7f4855-3f99-48e5-bef1-43789681b91f/c43a1985-c1dc-4a1e-bf92-4effa446cd95.png' },
-  { id: '02', name: 'Neel Indigo', category: 'Indigo', tone: 'Deep indigo · Bagru geometric motifs', image: 'https://images.hostinger.com/4e7f4855-3f99-48e5-bef1-43789681b91f/48e7f7ca-ef68-4f4e-b79b-42aa5a295f4b.png' },
-  { id: '03', name: 'Dabu Dream', category: 'Dabu', tone: 'Mud-resist · indigo cloud motifs', image: 'https://images.hostinger.com/4e7f4855-3f99-48e5-bef1-43789681b91f/ec35caca-b58f-460d-aa68-4c318bef9b20.png' },
-  { id: '04', name: 'Marigold Jaal', category: 'Jaal', tone: 'Terracotta · Mughal jaal vine', image: 'https://images.hostinger.com/4e7f4855-3f99-48e5-bef1-43789681b91f/9cd54dde-8c5d-4172-9ae3-a2f1fc5f1633.png' },
-  { id: '05', name: 'Genda Check', category: 'Geometric', tone: 'Marigold & cream · block-printed checks', image: 'https://images.hostinger.com/4e7f4855-3f99-48e5-bef1-43789681b91f/551c430f-6744-409c-b204-23eac60f8cfc.png' },
-];
+const designs = [
+  [1, 'Neel Kamal', 'Floral', 'Indigo & red lotus'],
+  [2, 'Mor Jodi', 'Peacock', 'Maroon & green peacocks'],
+  [6, 'Ajrak Leaf', 'Geometric', 'Rust & saffron leaves'],
+  [24, 'Shahi Hathi', 'Elephant', 'Indigo & rust elephant'],
+  [18, 'Mor Bagh', 'Peacock', 'Mustard & ivory garden'],
+  [25, 'Neel Mandala', 'Geometric', 'Sky blue & wine'],
+  [11, 'Maru Camel', 'Camel', 'Ochre & peach'],
+  [9, 'Tree of Life', 'Floral', 'Rose & ivory'],
+  [4, 'Barmeri Tiles', 'Geometric', 'Olive, orange & navy'],
+  [7, 'Gul Kamal', 'Floral', 'Burgundy & grey lotus'],
+  [8, 'Hathi Chowk', 'Elephant', 'Wine & charcoal'],
+  [10, 'Gaj Mala', 'Elephant', 'Teal, rust & plum'],
+  [13, 'Shahi Sawari', 'Elephant', 'Indigo & terracotta'],
+  [14, 'Thar Safari', 'Camel', 'Maroon & forest green'],
+  [15, 'Guldaan', 'Floral', 'Plum & gold garden'],
+  [16, 'Mor Mahal', 'Peacock', 'Blush & blue arches'],
+  [17, 'Registan', 'Camel', 'Brown & burgundy'],
+  [19, 'Chaar Patti', 'Geometric', 'Navy & rust checks'],
+  [20, 'Chandan', 'Floral', 'Chocolate & cream'],
+  [21, 'Rang Mahal', 'Floral', 'Coral & blue patchwork'],
+  [22, 'Jharokha', 'Heritage', 'Aqua & gold pavilions'],
+  [23, 'Bandhej', 'Geometric', 'Scarlet & yellow'],
+  [26, 'Gaj Rang', 'Elephant', 'Red & taupe tiles'],
+] as const;
+
+export const prints = designs.map(([number, name, category, tone]) => ({
+  id: 'GS-' + String(number).padStart(2, '0'),
+  name,
+  category,
+  tone,
+  image: '/prints/' + number + '.webp',
+  detail: '/prints/' + number + '-detail.webp',
+  thumbnail: '/prints/' + number + '-small.webp',
+}));
+export type Print = (typeof prints)[number];

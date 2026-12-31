@@ -1,9 +1,195 @@
-import { useListFilter } from '@/hooks/use-list-filter';
-import { prints } from '@/data/prints';
+import { useRef, useState } from 'react';
+import type { useListFilter } from '@/hooks/use-list-filter';
+import type { Print } from '@/data/prints';
 import { WhatsappLink } from '@/components/whatsapp-link';
-import { Dialog, DialogContent, DialogTrigger, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { Maximize2 } from 'lucide-react';
-export function Collection() {
-  const filter = useListFilter({ items: prints, categoryOf: item => item.category });
-  return <section id="collection" className="collection section-rail"><div className="section-heading"><div><span className="eyebrow">01 / FIND YOUR FAVOURITE</span><h2>A block for every mood.</h2></div><p>From Sanganeri florals to Bagru indigo.<br />Centuries of craft, printed for your room.</p></div><div className="filter-row" aria-label="Filter prints">{[null, ...filter.categories].map(category => <button key={category ?? 'all'} aria-pressed={filter.category === category} className={filter.category === category ? 'selected' : ''} onClick={() => filter.setCategory(category)}>{category ?? 'All prints'}</button>)}<span>{String(filter.results.length).padStart(2, '0')} PRINTS TO EXPLORE</span></div><div className="print-grid">{filter.results.map(print => <article className="print" key={print.id}><Dialog><DialogTrigger asChild><button className="print-image" aria-label={`View ${print.name} in detail`}><img src={print.image} srcSet={`${print.image}?width=375 375w, ${print.image}?width=768 768w, ${print.image} 896w`} sizes="(min-width: 1000px) 25vw, (min-width: 640px) 50vw, 100vw" alt={`${print.name} hand block printed bedsheets on a made bed`} loading="lazy" /><span className="print-tag">{print.category}</span><span className="expand-icon"><Maximize2 size={17} /></span></button></DialogTrigger><DialogContent className="max-w-3xl rounded-xl"><DialogTitle className="display text-2xl">{print.name}</DialogTitle><DialogDescription>{print.tone}. Ask us about available sizes, cotton fabric, pricing and matching pillow covers.</DialogDescription><img className="max-h-[55vh] w-full rounded-lg object-cover" src={print.image} alt={`${print.name} print detail`} /><WhatsappLink message={`Hello! I’m interested in ${print.name} (${print.id}). Please share the available sizes, fabric details, price and delivery options.`}>Ask about this print</WhatsappLink></DialogContent></Dialog><div className="print-title"><h3>{print.name}</h3><span>{print.id}</span></div><p>{print.tone}</p><WhatsappLink className="print-inquiry" message={`Hello! I’m interested in ${print.name} (${print.id}). Please share the price, available sizes and delivery options.`}>Inquire about this print</WhatsappLink></article>)}</div><p className="collection-note">Each print draws on traditional Rajasthani motifs. Images are illustrative; confirm current designs, colours, sizes and prices on WhatsApp.</p></section>;
+import {
+  Dialog,
+  DialogContent,
+  DialogTrigger,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
+import { Heart, Search, ZoomIn, ZoomOut } from 'lucide-react';
+
+function PrintGallery({ print }: { print: Print }) {
+  const photos = [
+    { label: 'Styled preview', src: print.image },
+    { label: 'Print detail', src: print.detail },
+  ];
+  const [index, setIndex] = useState(0);
+  const [zoom, setZoom] = useState(false);
+  const [offset, setOffset] = useState(0);
+  const start = useRef<number | null>(null);
+  const dragged = useRef(false);
+
+  function select(next: number) {
+    setIndex(Math.max(0, Math.min(photos.length - 1, next)));
+    setZoom(false);
+  }
+
+  return (
+    <>
+      <button
+        className={'zoom ' + (zoom ? 'closeup' : '')}
+        aria-label={photos[index].label + (zoom ? ', zoom out' : ', zoom in')}
+        onPointerDown={(e) => {
+          if (!e.isPrimary || e.button !== 0) return;
+          start.current = e.clientX;
+          dragged.current = false;
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerMove={(e) => {
+          if (!e.isPrimary || start.current === null) return;
+          const dx = e.clientX - start.current;
+          if (Math.abs(dx) > 6) dragged.current = true;
+          const width = e.currentTarget.clientWidth;
+          setOffset(Math.max((index + 1 - photos.length) * width, Math.min(index * width, dx)));
+        }}
+        onPointerUp={(e) => {
+          if (!e.isPrimary || start.current === null) return;
+          const dx = e.clientX - start.current;
+          if (Math.abs(dx) > 36) {
+            dragged.current = true;
+            select(index - Math.sign(dx));
+          }
+          start.current = null;
+          setOffset(0);
+        }}
+        onLostPointerCapture={() => {
+          start.current = null;
+          setOffset(0);
+        }}
+        onClick={(e) => {
+          if (!dragged.current || e.detail === 0) setZoom(!zoom);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            select(index + (e.key === 'ArrowLeft' ? -1 : 1));
+          }
+        }}
+      >
+        <span
+          className="slides"
+          style={{
+            transform: 'translateX(calc(' + -index * 100 + '% + ' + offset + 'px))',
+            transition: offset ? 'none' : undefined,
+          }}
+        >
+          {photos.map((photo, i) => (
+            <span key={photo.src} aria-hidden={i !== index}>
+              <img draggable={false} src={photo.src} alt={print.tone + ' ' + photo.label} />
+            </span>
+          ))}
+        </span>
+        <span className="zoom-icon">{zoom ? <ZoomOut /> : <ZoomIn />}</span>
+      </button>
+      <div className="views">
+        {photos.map(({ label }, i) => (
+          <button key={label} aria-pressed={index === i} onClick={() => select(i)}>
+            {label}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function Card({ print, saved, toggle }: { print: Print; saved: boolean; toggle: () => void }) {
+  const message = `Hello! I’m interested in ${print.name} (${print.id}), ${print.tone}. Please share current photos, sizes, price and delivery options.`;
+  return (
+    <article>
+      <Dialog>
+        <DialogTrigger asChild>
+          <button className="product" aria-label={'View ' + print.name}>
+            <img
+              src={print.thumbnail}
+              srcSet={print.thumbnail + ' 540w, ' + print.image + ' 1200w'}
+              sizes="(max-width: 700px) 46vw, (max-width:1000px) 30vw, 23vw"
+              alt={print.tone + ' bedsheet'}
+              loading="lazy"
+            />
+            <strong>{print.name}</strong>
+            <span>{print.tone}</span>
+          </button>
+        </DialogTrigger>
+        <DialogContent className="detail">
+          <DialogTitle>{print.name}</DialogTitle>
+          <DialogDescription>
+            {print.id} · {print.tone} · Cotton bedsheet
+          </DialogDescription>
+          <PrintGallery print={print} />
+          <WhatsappLink message={message}>Ask for price & sizes</WhatsappLink>
+        </DialogContent>
+      </Dialog>
+      <button className="save" aria-pressed={saved} aria-label={'Save ' + print.name} onClick={toggle}>
+        <Heart fill={saved ? 'currentColor' : 'none'} size={19} />
+      </button>
+      <WhatsappLink className="inquire" message={message}>
+        Ask for price
+      </WhatsappLink>
+    </article>
+  );
+}
+type Props = {
+  saved: string[];
+  toggle: (id: string) => void;
+  onlySaved: boolean;
+  browse: (saved?: boolean) => void;
+  filter: ReturnType<typeof useListFilter<Print>>;
+};
+export function Collection({ saved, toggle, onlySaved, browse, filter }: Props) {
+  const results = filter.results.filter((p) => !onlySaved || saved.includes(p.id));
+  return (
+    <section id="collection" className="rail collection">
+      <div className="heading">
+        <h2>{onlySaved ? 'Your favourites' : 'The collection'}</h2>
+        <label>
+          <Search size={18} />
+          <input
+            type="search"
+            placeholder="Search prints"
+            aria-label="Search prints"
+            value={filter.query}
+            onChange={(e) => filter.setQuery(e.target.value)}
+          />
+        </label>
+      </div>
+      <div className="filters">
+        <button aria-pressed={!onlySaved && !filter.category} onClick={() => browse()}>
+          All prints
+        </button>
+        {!onlySaved &&
+          filter.categories.map((c) => (
+            <button key={c} aria-pressed={filter.category === c} onClick={() => filter.setCategory(c)}>
+              {c}
+            </button>
+          ))}
+        {onlySaved && (
+          <button aria-pressed="true" onClick={() => browse(true)}>
+            Favourites
+          </button>
+        )}
+        <span role="status">
+          {results.length} {results.length === 1 ? 'design' : 'designs'}
+        </span>
+      </div>
+      <div className="products">
+        {results.map((p) => (
+          <Card key={p.id} print={p} saved={saved.includes(p.id)} toggle={() => toggle(p.id)} />
+        ))}
+      </div>
+      {!results.length && (
+        <div className="empty">
+          {onlySaved && !saved.length
+            ? 'Tap the heart on a print to save it here.'
+            : 'No matching prints.'}{' '}
+          <button onClick={() => browse()}>Show all prints</button>
+        </div>
+      )}
+      <p className="note">
+        Photos are styled previews. Ask on WhatsApp for current photos, sizes and prices.
+      </p>
+    </section>
+  );
 }
