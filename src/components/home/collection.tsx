@@ -122,6 +122,7 @@ function Card({ print, saved, toggle }: { print: Print; saved: boolean; toggle: 
           <WhatsappLink message={message}>Ask for price & sizes</WhatsappLink>
         </DialogContent>
       </Dialog>
+      <a className="product-page-link" href={`/bedsheets/${print.slug}`}>View product details <span>↗</span></a>
       <button className="save" aria-pressed={saved} aria-label={'Save ' + print.name} onClick={toggle}>
         <Heart fill={saved ? 'currentColor' : 'none'} size={19} />
       </button>

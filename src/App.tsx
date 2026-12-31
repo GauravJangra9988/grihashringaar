@@ -7,8 +7,18 @@ import { Questions } from '@/components/home/questions';
 import { SiteFooter } from '@/components/site-footer';
 import { prints } from '@/data/prints';
 import { useListFilter } from '@/hooks/use-list-filter';
+import { ProductPage } from '@/components/product-page';
+import { GuidePage, GuidesPreview } from '@/components/guide-page';
+import { guides } from '@/data/guides';
 
-export default function App() {
+export default function App({ path }: { path?: string } = {}) {
+  const currentPath = path ?? (typeof window === 'undefined' ? '/' : window.location.pathname);
+  const product = currentPath.match(/^\/bedsheets\/([^/]+)\/?$/)?.[1];
+  const print = prints.find((item) => item.slug === product);
+  if (print) return <ProductPage print={print} />;
+  const guideSlug = currentPath.match(/^\/guides\/([^/]+)\/?$/)?.[1];
+  const guide = guides.find((item) => item.slug === guideSlug);
+  if (guide) return <GuidePage guide={guide} />;
   const [saved, setSaved] = useState<string[]>([]);
   const [onlySaved, setOnlySaved] = useState(false);
   useEffect(() => {
@@ -49,6 +59,7 @@ export default function App() {
           browse={browse}
           filter={filter}
         />
+        <GuidesPreview />
         <HowItWorks />
         <Questions />
       </main>

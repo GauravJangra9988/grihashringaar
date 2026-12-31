@@ -26,6 +26,7 @@ const designs = [
 
 export const prints = designs.map(([number, name, category, tone]) => ({
   id: 'GS-' + String(number).padStart(2, '0'),
+  slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
   name,
   category,
   tone,
