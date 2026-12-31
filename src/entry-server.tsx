@@ -3,12 +3,14 @@
 import { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 import App from './App';
+export { prints } from './data/prints';
+export { guides } from './data/guides';
 export { siteUrl } from './constants/brand';
 
-export function render() {
+export function render(path = '/') {
 	return renderToString(
 		<StrictMode>
-			<App />
+			<App path={path} />
 		</StrictMode>,
 	);
 }

@@ -26,17 +26,18 @@ export function SiteHeader({ count, browse }: { count: number; browse: (saved?: 
       }}
     >
       <div className="rail bar">
-        <a className="brand" href="#home" onClick={() => setOpen(false)}>
+        <a className="brand" href="/" onClick={() => setOpen(false)}>
           <Lotus />
           Grihashringaar
         </a>
         <nav id="navigation" className={open ? 'open' : ''} onClick={() => setOpen(false)}>
-          <a href="#home">Home</a>
-          <a href="#collection" onClick={() => browse()}>
+          <a href="/#home">Home</a>
+          <a href="/#collection" onClick={() => browse()}>
             Collection
           </a>
-          <a href="#how-it-works">How to order</a>
-          <a href="#faq">FAQs</a>
+          <a href="/#how-it-works">How to order</a>
+          <a href="/guides/how-to-wash-hand-block-bedsheets">Guides</a>
+          <a href="/#faq">FAQs</a>
         </nav>
         <div className="tools">
           <a
