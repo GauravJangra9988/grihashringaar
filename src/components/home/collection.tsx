@@ -9,7 +9,8 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { Heart, Search, ZoomIn, ZoomOut } from 'lucide-react';
+import { ArrowUpRight, Heart, Search, ZoomIn, ZoomOut } from 'lucide-react';
+import { bedsheetPrice, panIndiaShipping } from '@/constants/brand';
 
 function PrintGallery({ print }: { print: Print }) {
   const photos = [
@@ -96,7 +97,7 @@ function PrintGallery({ print }: { print: Print }) {
 }
 
 function Card({ print, saved, toggle }: { print: Print; saved: boolean; toggle: () => void }) {
-  const message = `Hello! I’m interested in ${print.name} (${print.id}), ${print.tone}. Please share current photos, sizes, price and delivery options.`;
+  const message = `Hello! I’m interested in ${print.name} (${print.id}), ${print.tone}. I saw the ₹${bedsheetPrice} price plus ₹${panIndiaShipping} pan-India shipping. Please confirm size, availability and delivery.`;
   return (
     <article>
       <Dialog>
@@ -122,12 +123,13 @@ function Card({ print, saved, toggle }: { print: Print; saved: boolean; toggle: 
           <WhatsappLink message={message}>Ask for price & sizes</WhatsappLink>
         </DialogContent>
       </Dialog>
-      <a className="product-page-link" href={`/bedsheets/${print.slug}`}>View product details <span>↗</span></a>
+      <div className="product-price"><strong>₹{bedsheetPrice.toLocaleString('en-IN')}</strong><span>+ ₹{panIndiaShipping} shipping</span></div>
+      <a className="product-page-link" href={`/bedsheets/${print.slug}`}>View product details <ArrowUpRight size={17} aria-hidden="true" /></a>
       <button className="save" aria-pressed={saved} aria-label={'Save ' + print.name} onClick={toggle}>
         <Heart fill={saved ? 'currentColor' : 'none'} size={19} />
       </button>
       <WhatsappLink className="inquire" message={message}>
-        Ask for price
+        Enquire on WhatsApp
       </WhatsappLink>
     </article>
   );

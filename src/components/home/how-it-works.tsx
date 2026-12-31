@@ -31,7 +31,7 @@ export function HowItWorks() {
           {
             number: '03',
             title: 'Make it yours',
-            text: 'Confirm the size, cotton fabric, price and delivery with us. Ordering and payment happen on WhatsApp.',
+            text: 'Confirm the size and availability with us. Bedsheets are ₹999 each, with ₹100 shipping across India. Ordering and payment happen on WhatsApp.',
           },
         ].map((step) => (
           <div className="step" key={step.number}>
