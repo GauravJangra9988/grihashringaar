@@ -17,8 +17,9 @@ export function ProductPage({ print }: { print: Print }) {
         </div>
         <section className="rail product-layout">
           <div className="product-gallery">
-            <img src={print.image} alt={`${print.tone} ${print.name} hand block printed cotton bedsheet`} />
-            <img src={print.detail} alt={`${print.name} hand block print detail`} loading="lazy" />
+            {print.photos.map((photo, index) => (
+              <img key={photo.src} src={photo.src} alt={`${print.name} bedsheet – ${photo.label}`} loading={index ? 'lazy' : 'eager'} />
+            ))}
           </div>
           <div className="product-copy">
             <span className="eyebrow">{print.category} · {print.id}</span>

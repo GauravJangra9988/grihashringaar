@@ -31,7 +31,12 @@ export const prints = designs.map(([number, name, category, tone]) => ({
   category,
   tone,
   image: '/prints/' + number + '.webp',
-  detail: '/prints/' + number + '-detail.webp',
+  photos: [
+    { label: 'Full set', src: '/prints/' + number + '.webp' },
+    { label: 'Print close-up', src: '/prints/' + number + '-motif.jpg' },
+    { label: 'Pillow cover', src: '/prints/' + number + '-pillow.jpg' },
+    { label: 'Draped edge', src: '/prints/' + number + '-edge.jpg' },
+  ],
   thumbnail: '/prints/' + number + '-small.webp',
 }));
 export type Print = (typeof prints)[number];
