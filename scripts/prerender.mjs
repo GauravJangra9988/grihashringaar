@@ -45,7 +45,7 @@ fs.writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="
         category: 'Hand block printed cotton bedsheet',
         material: 'Cotton',
         brand: { '@type': 'Brand', name: 'Grihashringaar' },
-        image: [`${url}${print.image}`, `${url}${print.detail}`],
+        image: print.photos.map((photo) => url + photo.src),
         url: `${url}${route}/`,
         offers: { '@type': 'Offer', priceCurrency: 'INR', price: bedsheetPrice.toFixed(2), availability: 'https://schema.org/InStock', url: `${url}${route}/`, shippingDetails: { '@type': 'OfferShippingDetails', shippingRate: { '@type': 'MonetaryAmount', value: panIndiaShipping.toFixed(2), currency: 'INR' }, shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'IN' } } },
       },

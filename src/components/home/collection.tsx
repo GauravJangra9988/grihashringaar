@@ -13,10 +13,7 @@ import { ArrowUpRight, Heart, Search, ZoomIn, ZoomOut } from 'lucide-react';
 import { bedsheetPrice, panIndiaShipping } from '@/constants/brand';
 
 function PrintGallery({ print }: { print: Print }) {
-  const photos = [
-    { label: 'Styled preview', src: print.image },
-    { label: 'Print detail', src: print.detail },
-  ];
+  const photos = print.photos;
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState(false);
   const [offset, setOffset] = useState(0);
